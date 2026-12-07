@@ -377,9 +377,16 @@ function excelTablosunuCiz(veriler) {
   const govdeEl = document.getElementById("sonucGovde");
   const kolonlar = Object.keys(veriler[0]);
 
-  baslikEl.innerHTML = `<tr>${kolonlar.map((k) => `<th>${k}</th>`).join("")}</tr>`;
+  baslikEl.innerHTML =
+    "<tr>" + kolonlar.map((k) => "<th>" + k + "</th>").join("") + "</tr>";
+
   govdeEl.innerHTML = veriler
-    .map((row) => `<tr>${kolonlar.map((k) => `<td>${row[k] ?? ""}</td>`).join("")}</tr>`)
+    .map(
+      (row) =>
+        "<tr>" +
+        kolonlar.map((k) => "<td>" + (row[k] ?? "") + "</td>").join("") +
+        "</tr>"
+    )
     .join("");
 
   document.getElementById("sonucAlani").style.display = "block";
