@@ -7,6 +7,12 @@ const tutarEtiketi = document.getElementById("tutarEtiketi");
 const tekilPanel = document.getElementById("tekilPanel");
 const excelPanel = document.getElementById("excelPanel");
 
+// Aktif yıl etiketini config'den güncelle
+if (typeof BORDRO_CONFIG !== "undefined" && BORDRO_CONFIG.aktifYil) {
+  const yilEl = document.getElementById("aktifYilEtiketi");
+  if (yilEl) yilEl.textContent = BORDRO_CONFIG.aktifYil;
+}
+
 // Yön butonları (Netten Brüte / Brütten Nete)
 document.querySelectorAll('[data-yon]').forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -30,25 +36,21 @@ document.querySelectorAll('[data-mod]').forEach((btn) => {
   });
 });
 
-// Oranları çalışan tipine göre al (config.js değerleriyle uyumlu hale getirebilirsiniz)
+// Oranları çalışan tipine göre BORDRO_CONFIG üzerinden al
 function kesintiOranlariniGetir(calisanTipi) {
-  const ayar = typeof BORDRO_AYARLARI !== "undefined" ? BORDRO_AYARLARI : {};
-  if (calisanTipi === "emekli") {
-    return {
-      sgk: ayar.sgkIsciEmekli ?? 0.075,
-      issizlik: ayar.issizlikIsciEmekli ?? 0,
-      damga: ayar.damgaVergisi ?? 0.00759
-    };
-  }
+  const cfg = typeof BORDRO_CONFIG !== "undefined" ? BORDRO_CONFIG : null;
+  const tipler = cfg?.calisanTipleri || {};
+  const secili = tipler[calisanTipi] || tipler.normal || {};
+
   return {
-    sgk: ayar.sgkIsciNormal ?? 0.14,
-    issizlik: ayar.issizlikIsciNormal ?? 0.01,
-    damga: ayar.damgaVergisi ?? 0.00759
+    sgk: secili.sgkIsciOrani ?? (calisanTipi === "emekli" ? 0.075 : 0.14),
+    issizlik: secili.issizIsciOrani ?? (calisanTipi === "emekli" ? 0.0 : 0.01),
+    damga: cfg?.damgaVergisiOrani ?? 0.00759,
+    sgkTavan: cfg?.sgkTavan ?? Infinity
   };
 }
 
 // Kümülatif matraha göre gelir vergisi hesaplama
-// NOT: Kendi config.js dilim yapınız varsa bu fonksiyonu kendi dilimlerinizle eşleştirin
 function gelirVergisiHesapla(oncekiKgvm, eklenecekMatrah) {
   const dilimler = typeof VERGI_DILIMLERI !== "undefined" ? VERGI_DILIMLERI : [
     { limit: 158000, oran: 0.15 },
@@ -81,8 +83,9 @@ function gelirVergisiHesapla(oncekiKgvm, eklenecekMatrah) {
 
 function bruttenNeteTekAy(brut, oncekiKgvm, calisanTipi) {
   const oranlar = kesintiOranlariniGetir(calisanTipi);
-  const sgkKesinti = brut * oranlar.sgk;
-  const issizlikKesinti = brut * oranlar.issizlik;
+  const sgkMatrahi = Math.min(brut, oranlar.sgkTavan);
+  const sgkKesinti = sgkMatrahi * oranlar.sgk;
+  const issizlikKesinti = sgkMatrahi * oranlar.issizlik;
   const gvMatrahi = Math.max(0, brut - sgkKesinti - issizlikKesinti);
   const gelirVergisi = gelirVergisiHesapla(oncekiKgvm, gvMatrahi);
   const damgaVergisi = brut * oranlar.damga;
@@ -100,11 +103,10 @@ function bruttenNeteTekAy(brut, oncekiKgvm, calisanTipi) {
 }
 
 function nettenBruteTekAy(hedefNet, oncekiKgvm, calisanTipi) {
-  // İkili arama (binary search) ile hedef nete karşılık gelen brüt maaşı bulur
-  let alt = hedefNet;
-  let ust = hedefNet * 2.5 + 50000;
+  let alt = 0;
+  let ust = Math.max(hedefNet * 4 + 250000, 2000000);
 
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     const orta = (alt + ust) / 2;
     const sonuc = bruttenNeteTekAy(orta, oncekiKgvm, calisanTipi);
     if (sonuc.net < hedefNet) {
@@ -119,6 +121,36 @@ function nettenBruteTekAy(hedefNet, oncekiKgvm, calisanTipi) {
   return { ...detay, net: hedefNet };
 }
 
+// Excel seri tarihlerini veya GG.AA.YYYY metinlerini Date'e çevir
+function excelTarihiniCevir(deger) {
+  if (!deger) return null;
+  if (deger instanceof Date && !Number.isNaN(deger.getTime())) {
+    return deger;
+  }
+  if (typeof deger === "number") {
+    const utcDays = Math.floor(deger - 25569);
+    return new Date(utcDays * 86400 * 1000);
+  }
+  const metin = String(deger).trim();
+  const noktaParca = metin.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if (noktaParca) {
+    const gun = Number(noktaParca[1]);
+    const ay = Number(noktaParca[2]) - 1;
+    const yil = Number(noktaParca[3]);
+    return new Date(Date.UTC(yil, ay, gun));
+  }
+  const tarih = new Date(metin);
+  return Number.isNaN(tarih.getTime()) ? null : tarih;
+}
+
+function tarihFormatlaTR(tarih) {
+  if (!tarih) return "";
+  const gun = String(tarih.getUTCDate()).padStart(2, "0");
+  const ay = String(tarih.getUTCMonth() + 1).padStart(2, "0");
+  const yil = tarih.getUTCFullYear();
+  return `${gun}.${ay}.${yil}`;
+}
+
 // TEKİL AYLIK HESAPLAMA (Başlangıç ayından Aralık'a kadar ilerler)
 document.getElementById("tekilHesaplaBtn").addEventListener("click", () => {
   const calisanTipi = document.getElementById("calisanTipi").value;
@@ -131,8 +163,8 @@ document.getElementById("tekilHesaplaBtn").addEventListener("click", () => {
     return;
   }
 
-  const baslangicTarih = baslangicStr ? new Date(baslangicStr) : new Date();
-  const baslangicAyIndex = Number.isNaN(baslangicTarih.getTime()) ? 0 : baslangicTarih.getMonth(); // 0..11
+  const baslangicTarih = excelTarihiniCevir(baslangicStr) || new Date();
+  const baslangicAyIndex = baslangicTarih.getUTCMonth(); // 0..11
 
   const aylar = [
     "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
@@ -183,14 +215,16 @@ document.getElementById("tekilHesaplaBtn").addEventListener("click", () => {
 document.getElementById("sablonIndirBtn").addEventListener("click", () => {
   const ornekVeri = [
     {
-      Calisan_Tipi: "normal",
-      Onceki_KGVM: 0,
-      Tutar: aktifYon === "netten-brute" ? 45000 : 60000
+      calisan_tipi: "Normal",
+      "İşe Giriş Tarihi": "02.03.2026",
+      "Devreden KGVM": 0,
+      "Net Maaş": aktifYon === "netten-brute" ? 45000 : 60000
     },
     {
-      Calisan_Tipi: "emekli",
-      Onceki_KGVM: 120000,
-      Tutar: aktifYon === "netten-brute" ? 40000 : 50000
+      calisan_tipi: "Emekli",
+      "İşe Giriş Tarihi": "12.04.2026",
+      "Devreden KGVM": 120000,
+      "Net Maaş": aktifYon === "netten-brute" ? 40000 : 50000
     }
   ];
   const ws = XLSX.utils.json_to_sheet(ornekVeri);
@@ -203,7 +237,9 @@ document.getElementById("sablonIndirBtn").addEventListener("click", () => {
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("excelDosyasi");
 
-dropZone.addEventListener("click", () => fileInput.click());
+dropZone.addEventListener("click", (e) => {
+  if (e.target !== fileInput) fileInput.click();
+});
 dropZone.addEventListener("dragover", (e) => {
   e.preventDefault();
   dropZone.classList.add("dragover");
@@ -232,18 +268,29 @@ function excelIsle(dosya) {
     }
 
     sonExcelSonuclari = satirlar.map((satir) => {
-      const tip = String(satir.Calisan_Tipi || satir.tip || "normal").toLowerCase().includes("emekli")
-        ? "emekli"
-        : "normal";
-      const kgvm = parseFloat(satir.Onceki_KGVM ?? satir.KGVM ?? 0) || 0;
-      const tutar = parseFloat(satir.Tutar ?? satir.Net ?? satir.Brut ?? 0) || 0;
+      const hamTip = satir.calisan_tipi ?? satir.Calisan_Tipi ?? satir.tip ?? "normal";
+      const tip = String(hamTip).toLowerCase().includes("emekli") ? "emekli" : "normal";
+
+      const hamTarih = satir["İşe Giriş Tarihi"] ?? satir.Ise_Giris_Tarihi ?? satir["İşe Başlangıç Tarihi"];
+      const girisTarihi = excelTarihiniCevir(hamTarih);
+      const formatliTarih = tarihFormatlaTR(girisTarihi);
+
+      const kgvm = parseFloat(satir["Devreden KGVM"] ?? satir.Onceki_KGVM ?? satir.KGVM ?? 0) || 0;
+      const tutar = parseFloat(
+        satir["Net Maaş"] ?? satir["Brüt Maaş"] ?? satir.Tutar ?? satir.Net ?? satir.Brut ?? 0
+      ) || 0;
 
       const res = aktifYon === "netten-brute"
         ? nettenBruteTekAy(tutar, kgvm, tip)
         : bruttenNeteTekAy(tutar, kgvm, tip);
 
+      const guncelSatir = { ...satir };
+      if ("İşe Giriş Tarihi" in guncelSatir) {
+        guncelSatir["İşe Giriş Tarihi"] = formatliTarih || guncelSatir["İşe Giriş Tarihi"];
+      }
+
       return {
-        ...satir,
+        ...guncelSatir,
         Hesap_Yonu: aktifYon,
         Calisan_Tipi: tip,
         Brut_TL: Number(res.brut.toFixed(2)),
