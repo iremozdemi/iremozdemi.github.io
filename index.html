@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Netten Brüte Bordro Hesaplama</title>
+  <title>Bordro Hesaplama — Netten Brüte &amp; Brütten Nete</title>
 
-  <!-- Google Analytics (GA4) - G-S6GBM2T3DZ alanını kendi kimliğinizle değiştirin -->
+  <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-S6GBM2T3DZ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -14,7 +14,7 @@
     gtag('config', 'G-S6GBM2T3DZ');
   </script>
 
-  <!-- Google AdSense - ca-pub-3148111819653853 alanını kendi kimliğinizle değiştirin -->
+  <!-- Google AdSense -->
   <script
     async
     src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3148111819653853"
@@ -43,12 +43,55 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+    .yon-bar, .mod-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .secim-btn {
+      padding: 9px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #1f2937;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .secim-btn.aktif {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .alan {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alan label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .alan input, .alan select {
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #ffffff;
     }
     .drop-zone {
       border: 2px dashed #94a3b8;
       border-radius: 8px;
-      padding: 32px;
+      padding: 28px;
       text-align: center;
       background: #f8fafc;
       cursor: pointer;
@@ -57,7 +100,7 @@
       border-color: #2563eb;
       background: #eff6ff;
     }
-    button {
+    button.aksiyon {
       padding: 10px 16px;
       border: none;
       border-radius: 6px;
@@ -72,6 +115,14 @@
     .durum {
       margin-top: 14px;
       font-weight: 600;
+    }
+    .tekil-ozet {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
     }
     .tablo-wrap {
       display: none;
@@ -127,52 +178,117 @@
       line-height: 1.6;
       color: #475569;
     }
-    .site-footer p {
-      margin: 0 0 8px;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="ust-bar">
       <div>
-        <h1><span id="aktifYilEtiketi">2026</span> Netten Brüte Excel Hesaplayıcı</h1>
-        <p>Dosyanız tarayıcınızda işlenir; veriler hiçbir sunucuya gönderilmez.</p>
+        <h1><span id="aktifYilEtiketi">2026</span> Bordro Hesaplayıcı</h1>
+        <p>Tekil aylık bordro veya çoklu Excel listesi ile Netten Brüte / Brütten Nete hesaplama.</p>
       </div>
-      <button id="sablonIndirBtn" class="ikincil" type="button">Örnek Şablon İndir</button>
+      <button id="sablonIndirBtn" class="aksiyon ikincil" type="button">Örnek Şablon İndir</button>
     </div>
 
-    <div id="dropZone" class="drop-zone">
-      <p><strong>Excel dosyanızı (.xlsx, .xls, .csv) buraya sürükleyin</strong> veya seçin</p>
-      <input id="excelDosyasi" type="file" accept=".xlsx,.xls,.csv" />
+    <!-- Hesaplama Yönü -->
+    <div class="yon-bar" role="group" aria-label="Hesaplama yönü">
+      <button type="button" class="secim-btn aktif" data-yon="netten-brute">Netten Brüte</button>
+      <button type="button" class="secim-btn" data-yon="brutten-nete">Brütten Nete</button>
+    </div>
+
+    <!-- Çalışma Modu: Tekil vs Çoklu Excel -->
+    <div class="mod-bar" role="group" aria-label="Çalışma modu">
+      <button type="button" class="secim-btn aktif" data-mod="tekil">Tekil Hesaplama (Aylık)</button>
+      <button type="button" class="secim-btn" data-mod="excel">Çoklu Excel Yükle</button>
+    </div>
+
+    <!-- TEKİL HESAPLAMA FORMU -->
+    <div id="tekilPanel">
+      <div class="form-grid">
+        <div class="alan">
+          <label for="calisanTipi">Çalışan Tipi</label>
+          <select id="calisanTipi">
+            <option value="normal">Normal Çalışan</option>
+            <option value="emekli">Emekli (SGDP)</option>
+          </select>
+        </div>
+
+        <div class="alan">
+          <label for="iseBaslangic">İşe Başlangıç Tarihi</label>
+          <input id="iseBaslangic" type="date" value="2026-01-01" />
+        </div>
+
+        <div class="alan">
+          <label for="kgvmGiris">Mevcut Kümülatif Vergi Matrahı (KGVM - TL)</label>
+          <input id="kgvmGiris" type="number" step="0.01" min="0" value="0" />
+        </div>
+
+        <div class="alan">
+          <label id="tutarEtiketi" for="tutarGiris">Aylık Net Maaş (TL)</label>
+          <input id="tutarGiris" type="number" step="0.01" min="0" placeholder="Örn: 45000" />
+        </div>
+      </div>
+
+      <button id="tekilHesaplaBtn" class="aksiyon" type="button">Aylık Hesapla</button>
+
+      <div id="tekilSonucKutu" class="tekil-ozet">
+        <div id="tekilOzetMetin"></div>
+        <div class="tablo-wrap" id="tekilTabloWrap" style="display:block; margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Ay</th>
+                <th>Brüt Maaş</th>
+                <th>SGK + İşsizlik</th>
+                <th>Gelir Vergisi</th>
+                <th>Damga Vergisi</th>
+                <th>Net Maaş</th>
+                <th>Yeni KGVM</th>
+              </tr>
+            </thead>
+            <tbody id="tekilTabloGovde"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÇOKLU EXCEL PANELİ -->
+    <div id="excelPanel" style="display:none;">
+      <div id="dropZone" class="drop-zone">
+        <p><strong>Excel dosyanızı (.xlsx, .xls, .csv) buraya sürükleyin</strong> veya seçin</p>
+        <input id="excelDosyasi" type="file" accept=".xlsx,.xls,.csv" />
+      </div>
+
+      <div id="sonucAlani" class="tablo-wrap">
+        <div style="margin-bottom: 12px;">
+          <button id="excelIndirBtn" class="aksiyon" type="button">Sonuçları Excel İndir (.xlsx)</button>
+        </div>
+        <table>
+          <thead id="sonucBaslik"></thead>
+          <tbody id="sonucGovde"></tbody>
+        </table>
+      </div>
     </div>
 
     <div id="durumMesaji" class="durum"></div>
-
-    <div id="sonucAlani" class="tablo-wrap">
-      <div style="margin-bottom: 12px;">
-        <button id="excelIndirBtn" type="button">Sonuçları Excel İndir (.xlsx)</button>
-      </div>
-      <table>
-        <thead id="sonucBaslik"></thead>
-        <tbody id="sonucGovde"></tbody>
-      </table>
-    </div>
 
     <div class="not-kutu">
       <strong>Bilgilendirme:</strong> Hesaplamalar girilen parametreler doğrultusunda tahmini/bilgilendirme amaçlı üretilir; resmi bordro ve mali müşavir kontrolü yerine geçmez.
     </div>
 
-    <section id="kisa-rehber" class="rehber-bolum" aria-label="Bordro Hesaplama Özeti ve SSS">
-      <h2>Bordro Hesaplama Nasıl Çalışır?</h2>
+    <section id="kisa-rehber" class="rehber-bolum" aria-label="Bordro Hesaplama Rehberi ve SSS">
+      <h2>Netten Brüte ve Brütten Nete Bordro Nasıl Hesaplanır?</h2>
       <p>
-        Brüt ücretten sırasıyla SGK ve işsizlik sigortası işçi payları, gelir vergisi ve damga vergisi düşülerek net maaş bulunur. Yıl içinde kümülatif gelir vergisi matrahı arttıkça üst vergi dilimlerine geçiş net tutarı etkileyebilir.
+        Brüt maaştan SGK ve işsizlik sigortası işçi payları düşülür; kalan tutar gelir vergisi matrahını oluşturur ve yıl içindeki kümülatif vergi matrahına (KGVM) göre ilgili gelir vergisi dilimi uygulanır. Damga vergisi ise brüt ücret üzerinden hesaplanır.
+      </p>
+      <p>
+        <strong>Tekil Aylık Kurguda:</strong> İşe başlangıç tarihi ve mevcut KGVM dikkate alınarak seçilen aydan yıl sonuna kadar her ay bir önceki ayın biriken KGVM'siyle ilerlenir; böylece vergi dilimi geçişleri ay bazında izlenebilir.
       </p>
 
       <h3>Kısa SSS</h3>
-      <p><strong>Kümülatif matrah ne zaman sıfırlanır?</strong> Her yılın başında (Ocak ayında) yeniden başlar.</p>
-      <p><strong>Ek ödemeler nasıl işlenir?</strong> Fazla mesai, prim veya ikramiye brüt kazanca eklenerek ilgili kesintilere tabi tutulur.</p>
-      <p><strong>Resmi bordro yerine geçer mi?</strong> Hayır; yalnızca bilgilendirme ve ön hesaplama amaçlıdır.</p>
+      <p><strong>Normal çalışan ile emekli arasındaki fark nedir?</strong> Çalışan statüsüne göre uygulanan sigorta ve işsizlik kesinti oranları değişebilir.</p>
+      <p><strong>İşe başlangıç tarihi ve KGVM neden önemlidir?</strong> Yıl içinde işe giriş ayında kıst/aylık başlangıç ve mevcut KGVM, hangi vergi diliminden başlanacağını belirler.</p>
+      <p><strong>Çoklu Excel yüklemede nasıl çalışır?</strong> Seçtiğiniz yöne (Netten Brüte veya Brütten Nete) göre satır bazında toplu hesaplama yapar ve sonucu .xlsx olarak indirmenizi sağlar.</p>
     </section>
 
     <footer id="site-footer" class="site-footer">
