@@ -140,7 +140,7 @@ function excelTarihiniCevir(deger) {
     return new Date(utcDays * 86400 * 1000);
   }
   const metin = String(deger).trim();
-  const noktaParca = metin.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})\$/);
+  const noktaParca = metin.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
   if (noktaParca) {
     const gun = Number(noktaParca[1]);
     const ay = Number(noktaParca[2]) - 1;
@@ -255,7 +255,7 @@ document.getElementById("sablonIndirBtn").addEventListener("click", () => {
   XLSX.writeFile(wb, "bordro_sablon.xlsx");
 });
 
-// ÇOKLU EXCEL YÜKLEME VE HESAPLAMA
+// ÇOKLU EXCEL YÜKLEME VE HESAPLAMA (12 AYLIK ÇIKTI)
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("excelDosyasi");
 
@@ -290,6 +290,13 @@ function excelIsle(dosya) {
         return;
       }
 
+      const aylar = Array.isArray(cfg.aylar) && cfg.aylar.length === 12
+        ? cfg.aylar
+        : [
+            "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+            "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+          ];
+
       sonExcelSonuclari = satirlar.map((satir) => {
         const hamTip = satir.calisan_tipi ?? satir.Calisan_Tipi ?? satir.tip ?? "normal";
         const tip = String(hamTip).trim().toLowerCase().includes("emekli") ? "emekli" : "normal";
@@ -297,18 +304,49 @@ function excelIsle(dosya) {
         const hamTarih = satir["İşe Giriş Tarihi"] ?? satir.Ise_Giris_Tarihi ?? satir["İşe Başlangıç Tarihi"];
         const girisTarihi = excelTarihiniCevir(hamTarih);
         const formatliTarih = tarihFormatlaTR(girisTarihi) || hamTarih;
-        const ayNo = girisTarihi ? girisTarihi.getUTCMonth() + 1 : 1;
 
-        const kgvm = sayiOku(satir["Devreden KGVM"] ?? satir.Onceki_KGVM ?? satir.KGVM ?? 0);
+        let baslangicAyIdx = 0;
+        if (girisTarihi) {
+          const yil = girisTarihi.getUTCFullYear();
+          const aktifYil = cfg.aktifYil || 2026;
+          if (yil > aktifYil) {
+            baslangicAyIdx = 12;
+          } else if (yil === aktifYil) {
+            baslangicAyIdx = girisTarihi.getUTCMonth();
+          }
+        }
+
+        const kgvmBaslangic = sayiOku(satir["Devreden KGVM"] ?? satir.Onceki_KGVM ?? satir.KGVM ?? 0);
         const tutar = sayiOku(
           aktifYon === "netten-brute"
             ? (satir["Net Maaş"] ?? satir.Net ?? satir.Tutar ?? satir["Brüt Maaş"] ?? satir.Brut ?? 0)
             : (satir["Brüt Maaş"] ?? satir.Brut ?? satir.Tutar ?? satir["Net Maaş"] ?? satir.Net ?? 0)
         );
 
-        const res = aktifYon === "netten-brute"
-          ? nettenBruteTekAy(tutar, kgvm, tip, ayNo)
-          : bruttenNeteTekAy(tutar, kgvm, tip, ayNo);
+        let aktifKgvm = kgvmBaslangic;
+        const aylikSonuclar = {};
+
+        for (let ayIdx = 0; ayIdx < 12; ayIdx++) {
+          const kolonAdi = aktifYon === "netten-brute"
+            ? `${aylar[ayIdx]}_Brut_TL`
+            : `${aylar[ayIdx]}_Net_TL`;
+
+          if (ayIdx < baslangicAyIdx || tutar <= 0) {
+            aylikSonuclar[kolonAdi] = 0;
+            continue;
+          }
+
+          const ayNo = ayIdx + 1;
+          const res = aktifYon === "netten-brute"
+            ? nettenBruteTekAy(tutar, aktifKgvm, tip, ayNo)
+            : bruttenNeteTekAy(tutar, aktifKgvm, tip, ayNo);
+
+          aylikSonuclar[kolonAdi] = aktifYon === "netten-brute"
+            ? Number((res.brut || 0).toFixed(2))
+            : Number((res.net || 0).toFixed(2));
+
+          aktifKgvm = res.yeniKgvm;
+        }
 
         const guncelSatir = { ...satir };
         if ("İşe Giriş Tarihi" in guncelSatir) {
@@ -319,17 +357,13 @@ function excelIsle(dosya) {
           ...guncelSatir,
           Hesap_Yonu: aktifYon,
           Calisan_Tipi: tip,
-          Brut_TL: Number((res.brut || 0).toFixed(2)),
-          Kesinti_SGK_Issizlik_TL: Number((res.sgkVeIssizlik || 0).toFixed(2)),
-          Gelir_Vergisi_TL: Number((res.gelirVergisi || 0).toFixed(2)),
-          Damga_Vergisi_TL: Number((res.damgaVergisi || 0).toFixed(2)),
-          Net_TL: Number((res.net || 0).toFixed(2)),
-          Yeni_KGVM_TL: Number((res.yeniKgvm || 0).toFixed(2))
+          ...aylikSonuclar,
+          Yil_Sonu_KGVM_TL: Number(aktifKgvm.toFixed(2))
         };
       });
 
       excelTablosunuCiz(sonExcelSonuclari);
-      durumMesaji.textContent = `${sonExcelSonuclari.length} satır (${aktifYon === "netten-brute" ? "Netten Brüte" : "Brütten Nete"}) hesaplandı.`;
+      durumMesaji.textContent = `${sonExcelSonuclari.length} satır (${aktifYon === "netten-brute" ? "Netten Brüte" : "Brütten Nete"}) 12 aylık olarak hesaplandı.`;
     } catch (err) {
       console.error(err);
       durumMesaji.textContent = "Hata: " + err.message;
@@ -343,9 +377,9 @@ function excelTablosunuCiz(veriler) {
   const govdeEl = document.getElementById("sonucGovde");
   const kolonlar = Object.keys(veriler[0]);
 
-  baslikEl.innerHTML = `<tr>${kolonlar.map((k) => `<th>\${k}</th>`).join("")}</tr>`;
+  baslikEl.innerHTML = `<tr>${kolonlar.map((k) => `<th>${k}</th>`).join("")}</tr>`;
   govdeEl.innerHTML = veriler
-    .map((row) => `<tr>${kolonlar.map((k) => `<td>\${row[k] ?? ""}</td>`).join("")}</tr>`)
+    .map((row) => `<tr>${kolonlar.map((k) => `<td>${row[k] ?? ""}</td>`).join("")}</tr>`)
     .join("");
 
   document.getElementById("sonucAlani").style.display = "block";
