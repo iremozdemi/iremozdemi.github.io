@@ -1,8 +1,25 @@
 const cfg = typeof BORDRO_CONFIG !== "undefined" ? BORDRO_CONFIG : {};
 const AKTIF_YIL = cfg.aktifYil || 2026;
 
-let aktifYon = document.body.dataset.yon === "brutten-nete" ? "brutten-nete" : "netten-brute";
-let aktifMod = document.body.dataset.mod === "excel" ? "excel" : "tekil";
+// Başlangıçta URL parametresi varsa (örn. ?yon=brutten-nete&mod=excel) onu önceliklendir
+const urlParams = new URLSearchParams(window.location.search);
+const paramYon = urlParams.get("yon");
+const paramMod = urlParams.get("mod");
+
+let aktifYon =
+  paramYon === "brutten-nete" || paramYon === "netten-brute"
+    ? paramYon
+    : document.body.dataset.yon === "brutten-nete"
+      ? "brutten-nete"
+      : "netten-brute";
+
+let aktifMod =
+  paramMod === "excel" || paramMod === "tekil"
+    ? paramMod
+    : document.body.dataset.mod === "excel"
+      ? "excel"
+      : "tekil";
+
 let sonExcelSonuclari = [];
 
 const durumMesaji = document.getElementById("durumMesaji");
@@ -14,6 +31,29 @@ const excelPanel = document.getElementById("excelPanel");
 if (cfg.aktifYil) {
   const yilEl = document.getElementById("aktifYilEtiketi");
   if (yilEl) yilEl.textContent = cfg.aktifYil;
+}
+
+function mevcutDosyaAdi() {
+  const parca = window.location.pathname.split("/").pop();
+  return parca || "index.html";
+}
+
+function linkleriGuncelle() {
+  document.querySelectorAll("[data-nav-yon]").forEach((link) => {
+    const hedefYon = link.dataset.navYon;
+    const baseHref = (link.getAttribute("href") || "").split("?")[0];
+    if (baseHref) {
+      link.setAttribute("href", `${baseHref}?yon=${hedefYon}&mod=${aktifMod}`);
+    }
+  });
+
+  document.querySelectorAll("[data-nav-mod]").forEach((link) => {
+    const hedefMod = link.dataset.navMod;
+    const baseHref = (link.getAttribute("href") || "").split("?")[0];
+    if (baseHref) {
+      link.setAttribute("href", `${baseHref}?yon=${aktifYon}&mod=${hedefMod}`);
+    }
+  });
 }
 
 function gorunumuSenkronizeEt() {
@@ -44,6 +84,8 @@ function gorunumuSenkronizeEt() {
   if (excelPanel) {
     excelPanel.style.display = aktifMod === "excel" ? "block" : "none";
   }
+
+  linkleriGuncelle();
 }
 
 // Sayfa içi yön butonları (varsa)
@@ -60,6 +102,41 @@ document.querySelectorAll("button[data-mod]").forEach((btn) => {
     aktifMod = btn.dataset.mod === "excel" ? "excel" : "tekil";
     gorunumuSenkronizeEt();
     if (durumMesaji) durumMesaji.textContent = "";
+  });
+});
+
+// Menüdeki yön linkleri: aynı sayfadaysa sayfa yenilemeden yönü değiştir
+document.querySelectorAll("[data-nav-yon]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    const hedefYon = link.dataset.navYon;
+    if (hedefYon !== "netten-brute" && hedefYon !== "brutten-nete") return;
+
+    const baseHref = (link.getAttribute("href") || "").split("?")[0];
+    const hedefDosya = baseHref.split("/").pop();
+
+    if (hedefDosya === mevcutDosyaAdi()) {
+      e.preventDefault();
+      aktifYon = hedefYon;
+      gorunumuSenkronizeEt();
+    }
+  });
+});
+
+// Menüdeki mod linkleri: aynı sayfadaysa paneli anında değiştir
+document.querySelectorAll("[data-nav-mod]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    const hedefMod = link.dataset.navMod;
+    if (hedefMod !== "tekil" && hedefMod !== "excel") return;
+
+    const baseHref = (link.getAttribute("href") || "").split("?")[0];
+    const hedefDosya = baseHref.split("/").pop();
+
+    if (hedefDosya === mevcutDosyaAdi()) {
+      e.preventDefault();
+      aktifMod = hedefMod;
+      gorunumuSenkronizeEt();
+      if (durumMesaji) durumMesaji.textContent = "";
+    }
   });
 });
 
