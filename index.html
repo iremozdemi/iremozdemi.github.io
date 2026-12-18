@@ -8,6 +8,7 @@
   <meta name="description" content="2026 netten brüte ve brütten nete maaş hesaplama aracı. Excel ile toplu bordro hesaplama, tekil maaş hesaplama, örnek senaryolar ve SSS." />
   <meta name="author" content="İrem Özdemir" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://iremozdemi.github.io/" />
 
   <meta property="og:title" content="2026 Maaş ve Bordro Hesaplama" />
   <meta property="og:description" content="Netten brüte, brütten nete ve Excel ile toplu bordro hesaplama." />
@@ -61,6 +62,8 @@
       margin-bottom: 18px;
     }
     .secim-btn {
+      display: inline-block;
+      text-decoration: none;
       padding: 9px 14px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -219,7 +222,7 @@
     }
   </style>
 </head>
-<body>
+<body data-yon="netten-brute" data-mod="tekil">
   <div class="container">
     <div class="ust-bar">
       <div>
@@ -229,17 +232,17 @@
       <button id="sablonIndirBtn" class="aksiyon ikincil" type="button">Örnek Şablon İndir</button>
     </div>
 
-    <!-- Hesaplama Yönü -->
-    <div class="yon-bar" role="group" aria-label="Hesaplama yönü">
-      <button type="button" class="secim-btn aktif" data-yon="netten-brute">Netten Brüte</button>
-      <button type="button" class="secim-btn" data-yon="brutten-nete">Brütten Nete</button>
-    </div>
+    <!-- Hesaplama Yönü (Ayrı Sayfalar) -->
+    <nav class="yon-bar" aria-label="Hesaplama yönü">
+      <a href="/netten-brute.html" class="secim-btn aktif" data-nav-yon="netten-brute">Netten Brüte</a>
+      <a href="/brutten-nete.html" class="secim-btn" data-nav-yon="brutten-nete">Brütten Nete</a>
+    </nav>
 
-    <!-- Çalışma Modu: Tekil vs Çoklu Excel -->
-    <div class="mod-bar" role="group" aria-label="Çalışma modu">
-      <button type="button" class="secim-btn aktif" data-mod="tekil">Tekil Hesaplama (Aylık)</button>
-      <button type="button" class="secim-btn" data-mod="excel">Çoklu Excel Yükle</button>
-    </div>
+    <!-- Çalışma Modu (Ayrı Sayfalar) -->
+    <nav class="mod-bar" aria-label="Çalışma modu">
+      <a href="/tekil.html" class="secim-btn aktif" data-nav-mod="tekil">Tekil Hesaplama (Aylık)</a>
+      <a href="/excel.html" class="secim-btn" data-nav-mod="excel">Çoklu Excel Yükle</a>
+    </nav>
 
     <!-- TEKİL HESAPLAMA FORMU -->
     <div id="tekilPanel">
@@ -367,9 +370,11 @@
 
     <footer id="site-footer" class="site-footer">
       <div class="footer-linkler">
-        <a href="#kisa-rehber">Hesaplama Rehberi</a>
-        <a href="#gizlilik-detay">Gizlilik Politikası</a>
-        <a href="#yontem-detay">Yöntem ve Uyarı</a>
+        <a href="/netten-brute.html">Netten Brüte</a>
+        <a href="/brutten-nete.html">Brütten Nete</a>
+        <a href="/tekil.html">Tekil Hesaplama</a>
+        <a href="/excel.html">Çoklu Excel</a>
+        <a href="/gizlilik.html">Gizlilik Politikası</a>
         <a href="https://www.linkedin.com/in/irem-%C3%B6zdemir-1361a7192/" target="_blank" rel="noopener noreferrer">İletişim (LinkedIn)</a>
       </div>
       <p>
