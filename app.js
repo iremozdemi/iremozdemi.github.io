@@ -1,5 +1,8 @@
-let aktifYon = "netten-brute"; // "netten-brute" | "brutten-nete"
-let aktifMod = "tekil";        // "tekil" | "excel"
+const cfg = typeof BORDRO_CONFIG !== "undefined" ? BORDRO_CONFIG : {};
+const AKTIF_YIL = cfg.aktifYil || 2026;
+
+let aktifYon = document.body.dataset.yon === "brutten-nete" ? "brutten-nete" : "netten-brute";
+let aktifMod = document.body.dataset.mod === "excel" ? "excel" : "tekil";
 let sonExcelSonuclari = [];
 
 const durumMesaji = document.getElementById("durumMesaji");
@@ -7,37 +10,60 @@ const tutarEtiketi = document.getElementById("tutarEtiketi");
 const tekilPanel = document.getElementById("tekilPanel");
 const excelPanel = document.getElementById("excelPanel");
 
-const cfg = typeof BORDRO_CONFIG !== "undefined" ? BORDRO_CONFIG : {};
-const AKTIF_YIL = cfg.aktifYil || 2026;
-
 // Aktif yıl etiketini config'den güncelle
 if (cfg.aktifYil) {
   const yilEl = document.getElementById("aktifYilEtiketi");
   if (yilEl) yilEl.textContent = cfg.aktifYil;
 }
 
-// Yön butonları (Netten Brüte / Brütten Nete)
-document.querySelectorAll('[data-yon]').forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll('[data-yon]').forEach((b) => b.classList.remove("aktif"));
-    btn.classList.add("aktif");
-    aktifYon = btn.dataset.yon;
+function gorunumuSenkronizeEt() {
+  document.querySelectorAll("[data-nav-yon]").forEach((link) => {
+    link.classList.toggle("aktif", link.dataset.navYon === aktifYon);
+  });
+
+  document.querySelectorAll("[data-nav-mod]").forEach((link) => {
+    link.classList.toggle("aktif", link.dataset.navMod === aktifMod);
+  });
+
+  document.querySelectorAll("button[data-yon]").forEach((btn) => {
+    btn.classList.toggle("aktif", btn.dataset.yon === aktifYon);
+  });
+
+  document.querySelectorAll("button[data-mod]").forEach((btn) => {
+    btn.classList.toggle("aktif", btn.dataset.mod === aktifMod);
+  });
+
+  if (tutarEtiketi) {
     tutarEtiketi.textContent =
       aktifYon === "netten-brute" ? "Aylık Net Maaş (TL)" : "Aylık Brüt Maaş (TL)";
+  }
+
+  if (tekilPanel) {
+    tekilPanel.style.display = aktifMod === "tekil" ? "block" : "none";
+  }
+  if (excelPanel) {
+    excelPanel.style.display = aktifMod === "excel" ? "block" : "none";
+  }
+}
+
+// Sayfa içi yön butonları (varsa)
+document.querySelectorAll("button[data-yon]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    aktifYon = btn.dataset.yon === "brutten-nete" ? "brutten-nete" : "netten-brute";
+    gorunumuSenkronizeEt();
   });
 });
 
-// Mod butonları (Tekil / Çoklu Excel)
-document.querySelectorAll('[data-mod]').forEach((btn) => {
+// Sayfa içi mod butonları (varsa)
+document.querySelectorAll("button[data-mod]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll('[data-mod]').forEach((b) => b.classList.remove("aktif"));
-    btn.classList.add("aktif");
-    aktifMod = btn.dataset.mod;
-    tekilPanel.style.display = aktifMod === "tekil" ? "block" : "none";
-    excelPanel.style.display = aktifMod === "excel" ? "block" : "none";
-    durumMesaji.textContent = "";
+    aktifMod = btn.dataset.mod === "excel" ? "excel" : "tekil";
+    gorunumuSenkronizeEt();
+    if (durumMesaji) durumMesaji.textContent = "";
   });
 });
+
+gorunumuSenkronizeEt();
 
 // Oranları çalışan tipine göre BORDRO_CONFIG üzerinden al
 function kesintiOranlariniGetir(calisanTipi) {
@@ -157,7 +183,7 @@ function calisilanGunHesapla(yil, ayNo1To12, girisTarihi) {
   if (!girisTarihi) return 30;
 
   const ayBaslangic = new Date(Date.UTC(yil, ayNo1To12 - 1, 1));
-  const ayBitis = new Date(Date.UTC(yil, ayNo1To12, 0)); // ayın son günü
+  const ayBitis = new Date(Date.UTC(yil, ayNo1To12, 0));
 
   const girisUtc = new Date(Date.UTC(
     girisTarihi.getUTCFullYear(),
@@ -171,7 +197,7 @@ function calisilanGunHesapla(yil, ayNo1To12, girisTarihi) {
   let haftaIciGun = 0;
 
   for (let d = new Date(baslangic); d <= ayBitis; d.setUTCDate(d.getUTCDate() + 1)) {
-    const gunHafta = d.getUTCDay(); // 0: Pazar, 1..5: Pzt..Cuma, 6: Cmt
+    const gunHafta = d.getUTCDay();
     if (gunHafta >= 1 && gunHafta <= 5) {
       haftaIciGun++;
     }
@@ -197,7 +223,6 @@ function ayDonemiTutariHesapla(tamTutar, ayNo1To12, girisTarihi, aktifYil = AKTI
     return { aktif: false, tutar: 0, calisilanGun: 0 };
   }
 
-  // girisYil === aktifYil
   if (girisAy > ayNo1To12) {
     return { aktif: false, tutar: 0, calisilanGun: 0 };
   }
@@ -214,7 +239,6 @@ function ayDonemiTutariHesapla(tamTutar, ayNo1To12, girisTarihi, aktifYil = AKTI
     };
   }
 
-  // girisAy < ayNo1To12
   return { aktif: true, tutar: tamTutar, calisilanGun: 30 };
 }
 
@@ -268,126 +292,140 @@ function sayiOku(deger) {
 }
 
 // TEKİL AYLIK HESAPLAMA (Her zaman Ocak - Aralık arası 12 ay ilerler)
-document.getElementById("tekilHesaplaBtn").addEventListener("click", () => {
-  const calisanTipi = document.getElementById("calisanTipi").value;
-  const baslangicStr = document.getElementById("iseBaslangic").value;
-  const baslangicKgvm = sayiOku(document.getElementById("kgvmGiris").value);
-  const girilenTutar = sayiOku(document.getElementById("tutarGiris").value);
+const tekilHesaplaBtn = document.getElementById("tekilHesaplaBtn");
+if (tekilHesaplaBtn) {
+  tekilHesaplaBtn.addEventListener("click", () => {
+    const calisanTipi = document.getElementById("calisanTipi").value;
+    const baslangicStr = document.getElementById("iseBaslangic").value;
+    const baslangicKgvm = sayiOku(document.getElementById("kgvmGiris").value);
+    const girilenTutar = sayiOku(document.getElementById("tutarGiris").value);
 
-  if (!girilenTutar || girilenTutar <= 0) {
-    durumMesaji.textContent = "Lütfen geçerli bir maaş tutarı girin.";
-    return;
-  }
+    if (!girilenTutar || girilenTutar <= 0) {
+      if (durumMesaji) durumMesaji.textContent = "Lütfen geçerli bir maaş tutarı girin.";
+      return;
+    }
 
-  const girisTarihi = excelTarihiniCevir(baslangicStr);
-  const aylar = Array.isArray(cfg.aylar) && cfg.aylar.length === 12
-    ? cfg.aylar
-    : [
-        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
-      ];
+    const girisTarihi = excelTarihiniCevir(baslangicStr);
+    const aylar = Array.isArray(cfg.aylar) && cfg.aylar.length === 12
+      ? cfg.aylar
+      : [
+          "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+        ];
 
-  let aktifKgvm = baslangicKgvm;
-  const satirlar = [];
+    let aktifKgvm = baslangicKgvm;
+    const satirlar = [];
 
-  for (let ayIdx = 0; ayIdx < 12; ayIdx++) {
-    const ayNo = ayIdx + 1;
-    const donem = ayDonemiTutariHesapla(girilenTutar, ayNo, girisTarihi, AKTIF_YIL);
+    for (let ayIdx = 0; ayIdx < 12; ayIdx++) {
+      const ayNo = ayIdx + 1;
+      const donem = ayDonemiTutariHesapla(girilenTutar, ayNo, girisTarihi, AKTIF_YIL);
 
-    if (!donem.aktif || donem.tutar <= 0) {
+      if (!donem.aktif || donem.tutar <= 0) {
+        satirlar.push({
+          ay: aylar[ayIdx],
+          brut: 0,
+          sgkVeIssizlik: 0,
+          gelirVergisi: 0,
+          damgaVergisi: 0,
+          net: 0,
+          yeniKgvm: aktifKgvm
+        });
+        continue;
+      }
+
+      const aySonuc = aktifYon === "netten-brute"
+        ? nettenBruteTekAy(donem.tutar, aktifKgvm, calisanTipi, ayNo)
+        : bruttenNeteTekAy(donem.tutar, aktifKgvm, calisanTipi, ayNo);
+
       satirlar.push({
         ay: aylar[ayIdx],
-        brut: 0,
-        sgkVeIssizlik: 0,
-        gelirVergisi: 0,
-        damgaVergisi: 0,
-        net: 0,
-        yeniKgvm: aktifKgvm
+        ...aySonuc
       });
-      continue;
+      aktifKgvm = aySonuc.yeniKgvm;
     }
 
-    const aySonuc = aktifYon === "netten-brute"
-      ? nettenBruteTekAy(donem.tutar, aktifKgvm, calisanTipi, ayNo)
-      : bruttenNeteTekAy(donem.tutar, aktifKgvm, calisanTipi, ayNo);
+    const ilkAktifAy = satirlar.find((s) => s.brut > 0 || s.net > 0) || satirlar[0];
+    const ozetEl = document.getElementById("tekilOzetMetin");
+    if (ozetEl) {
+      ozetEl.innerHTML =
+        `<strong>İlk Aktif Ay (${ilkAktifAy.ay}) Özeti:</strong> ` +
+        `Brüt: <strong>${ilkAktifAy.brut.toFixed(2)} TL</strong> | ` +
+        `Net: <strong>${ilkAktifAy.net.toFixed(2)} TL</strong> | ` +
+        `Gelir Vergisi: <strong>${ilkAktifAy.gelirVergisi.toFixed(2)} TL</strong> | ` +
+        `Yıl Sonu KGVM: <strong>${aktifKgvm.toFixed(2)} TL</strong>`;
+    }
 
-    satirlar.push({
-      ay: aylar[ayIdx],
-      ...aySonuc
-    });
-    aktifKgvm = aySonuc.yeniKgvm;
-  }
+    const tbody = document.getElementById("tekilTabloGovde");
+    if (tbody) {
+      tbody.innerHTML = satirlar.map((s) => `
+        <tr>
+          <td>${s.ay}</td>
+          <td>${s.brut.toFixed(2)}</td>
+          <td>${s.sgkVeIssizlik.toFixed(2)}</td>
+          <td>${s.gelirVergisi.toFixed(2)}</td>
+          <td>${s.damgaVergisi.toFixed(2)}</td>
+          <td>${s.net.toFixed(2)}</td>
+          <td>${s.yeniKgvm.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
 
-  const ilkAktifAy = satirlar.find((s) => s.brut > 0 || s.net > 0) || satirlar[0];
-  document.getElementById("tekilOzetMetin").innerHTML =
-    `<strong>İlk Aktif Ay (${ilkAktifAy.ay}) Özeti:</strong> ` +
-    `Brüt: <strong>${ilkAktifAy.brut.toFixed(2)} TL</strong> | ` +
-    `Net: <strong>${ilkAktifAy.net.toFixed(2)} TL</strong> | ` +
-    `Gelir Vergisi: <strong>${ilkAktifAy.gelirVergisi.toFixed(2)} TL</strong> | ` +
-    `Yıl Sonu KGVM: <strong>${aktifKgvm.toFixed(2)} TL</strong>`;
-
-  const tbody = document.getElementById("tekilTabloGovde");
-  tbody.innerHTML = satirlar.map((s) => `
-    <tr>
-      <td>${s.ay}</td>
-      <td>${s.brut.toFixed(2)}</td>
-      <td>${s.sgkVeIssizlik.toFixed(2)}</td>
-      <td>${s.gelirVergisi.toFixed(2)}</td>
-      <td>${s.damgaVergisi.toFixed(2)}</td>
-      <td>${s.net.toFixed(2)}</td>
-      <td>${s.yeniKgvm.toFixed(2)}</td>
-    </tr>
-  `).join("");
-
-  document.getElementById("tekilSonucKutu").style.display = "block";
-  durumMesaji.textContent = `Ocak - Aralık (${AKTIF_YIL}) aylık hesaplama tamamlandı.`;
-});
+    const sonucKutu = document.getElementById("tekilSonucKutu");
+    if (sonucKutu) sonucKutu.style.display = "block";
+    if (durumMesaji) durumMesaji.textContent = `Ocak - Aralık (${AKTIF_YIL}) aylık hesaplama tamamlandı.`;
+  });
+}
 
 // ÖRNEK ŞABLON İNDİRME
-document.getElementById("sablonIndirBtn").addEventListener("click", () => {
-  const tutarKolonAdi = aktifYon === "netten-brute" ? "Net Maaş" : "Brüt Maaş";
-  const ornekVeri = [
-    {
-      "İsim / Personel": "Örnek 1",
-      calisan_tipi: "Normal",
-      "İşe Giriş Tarihi": "02.03.2026",
-      "Devreden KGVM": 0,
-      [tutarKolonAdi]: aktifYon === "netten-brute" ? 45000 : 60000
-    },
-    {
-      "İsim / Personel": "Örnek 2",
-      calisan_tipi: "Emekli",
-      "İşe Giriş Tarihi": "12.04.2026",
-      "Devreden KGVM": 120000,
-      [tutarKolonAdi]: aktifYon === "netten-brute" ? 40000 : 50000
-    }
-  ];
-  const ws = XLSX.utils.json_to_sheet(ornekVeri);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Bordro_Sablon");
-  XLSX.writeFile(wb, "bordro_sablon.xlsx");
-});
+const sablonIndirBtn = document.getElementById("sablonIndirBtn");
+if (sablonIndirBtn) {
+  sablonIndirBtn.addEventListener("click", () => {
+    const tutarKolonAdi = aktifYon === "netten-brute" ? "Net Maaş" : "Brüt Maaş";
+    const ornekVeri = [
+      {
+        "İsim / Personel": "Örnek 1",
+        calisan_tipi: "Normal",
+        "İşe Giriş Tarihi": "02.03.2026",
+        "Devreden KGVM": 0,
+        [tutarKolonAdi]: aktifYon === "netten-brute" ? 45000 : 60000
+      },
+      {
+        "İsim / Personel": "Örnek 2",
+        calisan_tipi: "Emekli",
+        "İşe Giriş Tarihi": "12.04.2026",
+        "Devreden KGVM": 120000,
+        [tutarKolonAdi]: aktifYon === "netten-brute" ? 40000 : 50000
+      }
+    ];
+    const ws = XLSX.utils.json_to_sheet(ornekVeri);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Bordro_Sablon");
+    XLSX.writeFile(wb, "bordro_sablon.xlsx");
+  });
+}
 
 // ÇOKLU EXCEL YÜKLEME VE HESAPLAMA (12 AYLIK ÇIKTI)
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("excelDosyasi");
 
-dropZone.addEventListener("click", (e) => {
-  if (e.target !== fileInput) fileInput.click();
-});
-dropZone.addEventListener("dragover", (e) => {
-  e.preventDefault();
-  dropZone.classList.add("dragover");
-});
-dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-dropZone.addEventListener("drop", (e) => {
-  e.preventDefault();
-  dropZone.classList.remove("dragover");
-  if (e.dataTransfer.files.length) excelIsle(e.dataTransfer.files[0]);
-});
-fileInput.addEventListener("change", (e) => {
-  if (e.target.files.length) excelIsle(e.target.files[0]);
-});
+if (dropZone && fileInput) {
+  dropZone.addEventListener("click", (e) => {
+    if (e.target !== fileInput) fileInput.click();
+  });
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files.length) excelIsle(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", (e) => {
+    if (e.target.files.length) excelIsle(e.target.files[0]);
+  });
+}
 
 function excelIsle(dosya) {
   const reader = new FileReader();
@@ -399,7 +437,7 @@ function excelIsle(dosya) {
       const satirlar = XLSX.utils.sheet_to_json(ilkSayfa, { defval: "" });
 
       if (!satirlar.length) {
-        durumMesaji.textContent = "Excel dosyasında veri bulunamadı.";
+        if (durumMesaji) durumMesaji.textContent = "Excel dosyasında veri bulunamadı.";
         return;
       }
 
@@ -467,10 +505,12 @@ function excelIsle(dosya) {
       });
 
       excelTablosunuCiz(sonExcelSonuclari);
-      durumMesaji.textContent = `${sonExcelSonuclari.length} satır (${aktifYon === "netten-brute" ? "Netten Brüte" : "Brütten Nete"}) 12 aylık olarak hesaplandı.`;
+      if (durumMesaji) {
+        durumMesaji.textContent = `${sonExcelSonuclari.length} satır (${aktifYon === "netten-brute" ? "Netten Brüte" : "Brütten Nete"}) 12 aylık olarak hesaplandı.`;
+      }
     } catch (err) {
       console.error(err);
-      durumMesaji.textContent = "Hata: " + err.message;
+      if (durumMesaji) durumMesaji.textContent = "Hata: " + err.message;
     }
   };
   reader.readAsArrayBuffer(dosya);
@@ -481,8 +521,8 @@ function excelTablosunuCiz(veriler) {
   const govdeEl = document.getElementById("sonucGovde");
   const kolonlar = Object.keys(veriler[0] || {});
 
-  baslikEl.textContent = "";
-  govdeEl.textContent = "";
+  if (baslikEl) baslikEl.textContent = "";
+  if (govdeEl) govdeEl.textContent = "";
 
   const baslikSatiri = document.createElement("tr");
   kolonlar.forEach((k) => {
@@ -490,7 +530,7 @@ function excelTablosunuCiz(veriler) {
     th.textContent = k;
     baslikSatiri.appendChild(th);
   });
-  baslikEl.appendChild(baslikSatiri);
+  if (baslikEl) baslikEl.appendChild(baslikSatiri);
 
   veriler.forEach((row) => {
     const tr = document.createElement("tr");
@@ -500,16 +540,20 @@ function excelTablosunuCiz(veriler) {
       td.textContent = deger === undefined || deger === null ? "" : String(deger);
       tr.appendChild(td);
     });
-    govdeEl.appendChild(tr);
+    if (govdeEl) govdeEl.appendChild(tr);
   });
 
-  document.getElementById("sonucAlani").style.display = "block";
+  const sonucAlani = document.getElementById("sonucAlani");
+  if (sonucAlani) sonucAlani.style.display = "block";
 }
 
-document.getElementById("excelIndirBtn").addEventListener("click", () => {
-  if (!sonExcelSonuclari.length) return;
-  const ws = XLSX.utils.json_to_sheet(sonExcelSonuclari);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Sonuclar");
-  XLSX.writeFile(wb, "bordro_sonuclar.xlsx");
-});
+const excelIndirBtn = document.getElementById("excelIndirBtn");
+if (excelIndirBtn) {
+  excelIndirBtn.addEventListener("click", () => {
+    if (!sonExcelSonuclari.length) return;
+    const ws = XLSX.utils.json_to_sheet(sonExcelSonuclari);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Sonuclar");
+    XLSX.writeFile(wb, "bordro_sonuclar.xlsx");
+  });
+}
