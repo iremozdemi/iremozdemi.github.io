@@ -5,19 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2026 Maaş ve Bordro Hesaplama | Netten Brüte, Brütten Nete</title>
 
-<meta name="description" content="2026 netten brüte ve brütten nete maaş hesaplama aracı. Excel ile toplu bordro hesaplama, tekil maaş hesaplama ve görsel formatında sonuç alma.">
+  <meta name="description" content="2026 netten brüte ve brütten nete maaş hesaplama aracı. Excel ile toplu bordro hesaplama, tekil maaş hesaplama, örnek senaryolar ve SSS." />
+  <meta name="author" content="İrem Özdemir" />
+  <meta name="robots" content="index, follow" />
 
-<meta name="author" content="İrem Özdemir">
-
-<meta name="robots" content="index, follow">
-
-<meta property="og:title" content="2026 Maaş ve Bordro Hesaplama">
-
-<meta property="og:description" content="Netten brüte, brütten nete ve Excel ile toplu bordro hesaplama.">
-
-<meta property="og:type" content="website">
-
-<meta property="og:url" content="https://iremozdemi.github.io/">
+  <meta property="og:title" content="2026 Maaş ve Bordro Hesaplama" />
+  <meta property="og:description" content="Netten brüte, brütten nete ve Excel ile toplu bordro hesaplama." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://iremozdemi.github.io/" />
 
   <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-S6GBM2T3DZ"></script>
@@ -170,27 +165,57 @@
       padding-top: 20px;
       border-top: 1px solid #e2e8f0;
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
     .rehber-bolum h2 {
-      font-size: 18px;
+      font-size: 19px;
       margin: 0 0 10px;
     }
     .rehber-bolum h3 {
       font-size: 15px;
-      margin: 18px 0 8px;
+      margin: 20px 0 8px;
     }
-    .rehber-bolum p {
-      margin: 0 0 10px;
+    .rehber-bolum p, .rehber-bolum li {
       color: #334155;
     }
+    .senaryo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+    .senaryo-kart {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
     .site-footer {
-      margin-top: 24px;
-      padding-top: 16px;
+      margin-top: 28px;
+      padding-top: 18px;
       border-top: 1px solid #e2e8f0;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: #475569;
+    }
+    .footer-linkler {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    details.bilgi-kutu {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    details.bilgi-kutu summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #1f2937;
     }
   </style>
 </head>
@@ -293,21 +318,62 @@
     <section id="kisa-rehber" class="rehber-bolum" aria-label="Bordro Hesaplama Rehberi ve SSS">
       <h2>Netten Brüte ve Brütten Nete Bordro Nasıl Hesaplanır?</h2>
       <p>
-        Brüt maaştan SGK ve işsizlik sigortası işçi payları düşülür; kalan tutar gelir vergisi matrahını oluşturur ve yıl içindeki kümülatif vergi matrahına (KGVM) göre ilgili gelir vergisi dilimi uygulanır. Damga vergisi ise brüt ücret üzerinden hesaplanır.
-      </p>
-      <p>
-        <strong>Tekil Aylık Kurguda:</strong> İşe başlangıç tarihi ve mevcut KGVM dikkate alınarak seçilen aydan yıl sonuna kadar her ay bir önceki ayın biriken KGVM'siyle ilerlenir; böylece vergi dilimi geçişleri ay bazında izlenebilir.
+        Ücret bordrosunda brüt maaş ile ele geçen net maaş arasındaki fark; sosyal güvenlik kesintileri, gelir vergisi dilimleri ve damga vergisinden oluşur. Yıl içinde kümülatif vergi matrahı (KGVM) arttıkça üst vergi dilimlerine geçiş yaşanır; bu nedenle aynı brüt maaşın Ocak ve Ekim aylarındaki net karşılığı birbirinden farklı olabilir.
       </p>
 
-      <h3>Kısa SSS</h3>
-      <p><strong>Normal çalışan ile emekli arasındaki fark nedir?</strong> Çalışan statüsüne göre uygulanan sigorta ve işsizlik kesinti oranları değişebilir.</p>
-      <p><strong>İşe başlangıç tarihi ve KGVM neden önemlidir?</strong> Yıl içinde işe giriş ayında başlangıç ayı ve mevcut KGVM, hangi vergi diliminden başlanacağını belirler.</p>
-      <p><strong>Çoklu Excel yüklemede nasıl çalışır?</strong> Seçtiğiniz yöne (Netten Brüte veya Brütten Nete) göre satır bazında 12 aylık toplu hesaplama yapar ve sonucu .xlsx olarak indirmenizi sağlar.</p>
+      <h3>Temel Kesinti Kalemleri</h3>
+      <ul>
+        <li><strong>SGK ve İşsizlik İşçi Payı:</strong> Brüt ücret üzerinden hesaplanır; çalışan statüsüne (normal veya emekli/SGDP) göre kesinti yapısı değişir.</li>
+        <li><strong>Gelir Vergisi Matrahı:</strong> Brüt maaştan SGK ve işsizlik kesintileri düşüldükten sonra kalan tutardır. Yıl boyu birikerek vergi dilimini belirler.</li>
+        <li><strong>Damga Vergisi:</strong> Brüt tutar üzerinden ilgili yasal oranla hesaplanır.</li>
+      </ul>
+
+      <h3>Örnek İnceleme Senaryoları</h3>
+      <div class="senaryo-grid">
+        <div class="senaryo-kart">
+          <strong>Yıl Ortası Dilim Geçişi</strong>
+          <p>Sabit brüt maaşla çalışan bir personelde ilk aylarda düşük dilim uygulanırken, KGVM eşiği aşıldığında net maaşta düşüş görülür.</p>
+        </div>
+        <div class="senaryo-kart">
+          <strong>Nakil / Yeni İşe Giriş</strong>
+          <p>Önceki iş yerinden devreden KGVM değeri kutuya girilmezse vergi dilimi sıfırdan başlar ve ilk ay neti gerçektekinden yüksek çıkabilir.</p>
+        </div>
+        <div class="senaryo-kart">
+          <strong>Toplu Excel Kontrolü</strong>
+          <p>Çoklu modda şablonu indirip çalışan satırlarını eklediğinizde tüm yıl için tek seferde karşılaştırma tablosu alabilirsiniz.</p>
+        </div>
+      </div>
+
+      <h3>Sıkça Sorulan Sorular (SSS)</h3>
+      <p><strong>Normal çalışan ile emekli arasındaki fark nedir?</strong> Çalışan statüsüne göre uygulanan sigorta ve işsizlik kesinti oranları değişebilir; bu nedenle hesaplama öncesi doğru tipi seçmek gerekir.</p>
+      <p><strong>İşe başlangıç tarihi ve KGVM neden önemlidir?</strong> Yıl içinde işe giriş ayında başlangıç ayı ve mevcut KGVM, hangi vergi diliminden başlanacağını ve yıl sonuna kadarki kümülatif seyri belirler.</p>
+      <p><strong>Netten brüte hesaplamada neden iteratif yaklaşım kullanılır?</strong> Gelir vergisi dilimi matraha bağlı olduğu için net hedeften brüt tutara ulaşırken vergi dilimi geçişleri adım adım dengelenir.</p>
+      <p><strong>Çoklu Excel yüklemede nasıl çalışır?</strong> Seçtiğiniz yöne (Netten Brüte veya Brütten Nete) göre satır bazında toplu hesaplama yapar ve sonucu <code>.xlsx</code> olarak indirmenizi sağlar.</p>
+
+      <details id="gizlilik-detay" class="bilgi-kutu">
+        <summary>Gizlilik Politikası ve Veri İşleme Özeti</summary>
+        <p style="margin-top:8px;">
+          Yüklediğiniz Excel dosyaları veya girdiğiniz maaş tutarları sunucu veritabanına kaydedilmez; hesaplama mantığı tarayıcı tarafında çalışır. Site trafiğini ölçmek için Google Analytics (GA4) ve reklam altyapısı için Google AdSense tanımlama bilgileri kullanılabilir.
+        </p>
+      </details>
+
+      <details id="yontem-detay" class="bilgi-kutu">
+        <summary>Parametreler ve Yasal Uyarı</summary>
+        <p style="margin-top:8px;">
+          Güncel vergi dilimleri, asgari ücret ve istisna tutarları <code>config.js</code> üzerinden yönetilir. Resmi bordro, muhasebe kayıtları ve SGK bildirgeleri için mali müşavirinizle teyit alınız.
+        </p>
+      </details>
     </section>
 
     <footer id="site-footer" class="site-footer">
+      <div class="footer-linkler">
+        <a href="#kisa-rehber">Hesaplama Rehberi</a>
+        <a href="#gizlilik-detay">Gizlilik Politikası</a>
+        <a href="#yontem-detay">Yöntem ve Uyarı</a>
+        <a href="https://www.linkedin.com/in/irem-%C3%B6zdemir-1361a7192/" target="_blank" rel="noopener noreferrer">İletişim (LinkedIn)</a>
+      </div>
       <p>
-        <strong>Hakkında &amp; Gizlilik:</strong> Bu araç bilgilendirme amaçlı sunulur. Yüklediğiniz veriler saklanmaz ve işlemler tarayıcınızda gerçekleşir. İletişim: <a href="https://www.linkedin.com/in/irem-%C3%B6zdemir-1361a7192/" target="_blank" rel="noopener noreferrer">LinkedIn Profili</a>
+        <strong>Hakkında:</strong> İrem Özdemir tarafından geliştirilen 2026 bordro hesaplama aracı. Tüm işlemler bilgilendirme amaçlıdır.
       </p>
     </footer>
   </div>
