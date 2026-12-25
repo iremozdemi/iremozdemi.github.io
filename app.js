@@ -1,5 +1,5 @@
 const cfg = typeof BORDRO_CONFIG !== "undefined" ? BORDRO_CONFIG : {};
-const AKTIF_YIL = cfg.aktifYil || 2026;
+const AKTIF_YIL = cfg.aktifYil || 2027;
 
 // Başlangıçta URL parametresi varsa (örn. ?yon=brutten-nete&mod=excel) onu önceliklendir
 const urlParams = new URLSearchParams(window.location.search);
