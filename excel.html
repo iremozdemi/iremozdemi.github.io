@@ -43,7 +43,9 @@
     .not-kutu { margin-top: 28px; padding: 14px; background: #f8fafc; border-left: 4px solid #2563eb; font-size: 13px; line-height: 1.5; }
     .rehber-bolum { margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 14px; line-height: 1.65; }
     .rehber-bolum h2 { font-size: 19px; margin: 0 0 10px; }
-    .rehber-bolum ul { color: #334155; }
+    .rehber-bolum h3 { font-size: 15px; margin: 18px 0 8px; }
+    .rehber-bolum p, .rehber-bolum ul { color: #334155; }
+    .ornek-kutu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
     .site-footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #475569; }
     .footer-linkler { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
   </style>
@@ -71,7 +73,7 @@
     <div id="tekilPanel" style="display:none;">
       <div class="form-grid">
         <div class="alan"><label for="calisanTipi">Çalışan Tipi</label><select id="calisanTipi"><option value="normal">Normal Çalışan</option><option value="emekli">Emekli (SGDP)</option></select></div>
-        <div class="alan"><label for="iseBaslangic">İşe Başlangıç Tarihi</label><input id="iseBaslangic" type="date" value="2026-01-01" /></div>
+        <div class="alan"><label for="iseBaslangic">İşe Başlangıç Tarihi</label><input id="iseBaslangic" type="date" value="2026-12-31" /></div>
         <div class="alan"><label for="kgvmGiris">KGVM</label><input id="kgvmGiris" type="number" value="0" /></div>
         <div class="alan"><label id="tutarEtiketi" for="tutarGiris">Aylık Net Maaş (TL)</label><input id="tutarGiris" type="number" /></div>
       </div>
@@ -99,16 +101,29 @@
     <div id="durumMesaji" class="durum"></div>
 
     <div class="not-kutu">
-      <strong>Gizlilik Notu:</strong> Yüklediğiniz Excel dosyaları tarayıcıda işlenir ve sunucu veritabanına kaydedilmez.
+      <strong>Gizlilik ve Bilgilendirme:</strong> Yüklediğiniz Excel dosyaları tarayıcıda işlenir ve sunucu veritabanına kaydedilmez. 2027 parametreleri resmî tebliğler kesinleşene kadar taslak/tahmini yapılandırma üzerinden çalışabilir ve mali müşavir kontrolü yerine geçmez.
     </div>
 
     <section class="rehber-bolum">
-      <h2>Excel Şablon Sütunları</h2>
+      <h2>Excel Şablon Sütunları ve Hazırlık Rehberi</h2>
+      <p>
+        Toplu bordro çıktısı almadan önce <strong>Örnek Şablon İndir</strong> butonuyla güncel sütun başlıklarını alın. İlk satırda başlıkların bozulmaması, çoklu çalışan listelerinde kümülatif vergi matrahı (KGVM) ve işe giriş tarihlerinin tutarlı girilmesi hesaplama doğruluğu için önemlidir.
+      </p>
       <ul>
-        <li><strong>calisan_tipi:</strong> <code>Normal</code> veya <code>Emekli</code>.</li>
+        <li><strong>calisan_tipi:</strong> <code>Normal</code> veya <code>Emekli</code> (SGDP).</li>
         <li><strong>İşe Giriş Tarihi:</strong> <code>GG.AA.YYYY</code> veya <code>YYYY-MM-DD</code> formatında tarih.</li>
         <li><strong>Devreden KGVM:</strong> Yıl içi devreden vergi matrahı (yoksa <code>0</code>).</li>
-        <li><strong>Net Maaş / Brüt Maaş:</strong> Seçili yöne göre hedef tutar.</li>
+        <li><strong>Net Maaş / Brüt Maaş:</strong> Seçili yöne göre hedef tutar (ondalıkta para birimi simgesi kullanmamaya çalışın).</li>
+      </ul>
+
+      <div class="ornek-kutu">
+        <strong>Toplu Yükleme İpucu:</strong> CSV dosyalarında ayraç farkından kaynaklanan sayı bozulmalarını önlemek için mümkünse <code>.xlsx</code> şablonunu kullanın; satır sayısı arttıkça ilk birkaç satırın önizleme tablosunu kontrol edin.
+      </div>
+
+      <h3>Sık Karşılaşılan Hatalar</h3>
+      <ul>
+        <li><strong>Boş veya Ara Toplam Satırları:</strong> Tablo sonundaki toplam satırları ayrı bir çalışan gibi okunabilir; yüklemeden önce temizleyin.</li>
+        <li><strong>Yön Uyuşmazlığı:</strong> Net maaş listesi yüklüyorsanız üst menüden <strong>Netten Brüte</strong>, brüt liste yüklüyorsanız <strong>Brütten Nete</strong> seçili olduğundan emin olun.</li>
       </ul>
     </section>
 
