@@ -45,6 +45,7 @@
     .rehber-bolum h2 { font-size: 19px; margin: 0 0 10px; }
     .rehber-bolum h3 { font-size: 15px; margin: 18px 0 8px; }
     .rehber-bolum p, .rehber-bolum li { color: #334155; }
+    .ornek-kutu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
     .site-footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #475569; }
     .footer-linkler { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
   </style>
@@ -80,7 +81,7 @@
         </div>
         <div class="alan">
           <label for="iseBaslangic">İşe Başlangıç Tarihi</label>
-          <input id="iseBaslangic" type="date" value="2026-01-01" />
+          <input id="iseBaslangic" type="date" value="2026-12-31" />
         </div>
         <div class="alan">
           <label for="kgvmGiris">Mevcut Kümülatif Vergi Matrahı (KGVM - TL)</label>
@@ -123,18 +124,31 @@
     <div id="durumMesaji" class="durum"></div>
 
     <div class="not-kutu">
-      <strong>Bilgilendirme:</strong> Brütten nete hesaplamalar bilgilendirme amaçlıdır; resmi bordro ve mali müşavir kontrolü yerine geçmez.
+      <strong>Bilgilendirme:</strong> Brütten nete hesaplamalar bilgilendirme amaçlıdır; 2027 parametreleri resmî tebliğler kesinleşene kadar taslak/tahmini yapılandırma üzerinden çalışabilir ve mali müşavir kontrolü yerine geçmez.
     </div>
 
     <section class="rehber-bolum">
       <h2>Brütten Nete Maaş Hesaplama Rehberi</h2>
       <p>
-        Brüt ücret üzerinden önce SGK ve işsizlik sigortası işçi payları düşülür; kalan matrah kümülatif gelir vergisi dilimlerine eklenir. Damga vergisi ise brüt tutar üzerinden hesaplanır ve yıl içindeki vergi dilimi artışları net maaşın kademeli değişmesine yol açar.
+        Brüt ücret üzerinden önce SGK ve işsizlik sigortası işçi payları düşülür; kalan gelir vergisi matrahı kümülatif vergi matrahına (KGVM) eklenir. Damga vergisi ise brüt tutar üzerinden hesaplanır ve yıl içindeki vergi dilimi artışları net maaşın kademeli değişmesine yol açar.
       </p>
+
+      <h3>Kesinti Sırası ve Çalışan Tipleri</h3>
+      <ul>
+        <li><strong>Normal Çalışan:</strong> SGK işçi payı ve işsizlik sigortası işçi payı birlikte uygulanır; vergi matrahı buna göre belirlenir.</li>
+        <li><strong>Emekli (SGDP):</strong> Sosyal güvenlik destek primi kapsamında farklı kesinti oranı uygulanır; işsizlik sigortası kesintisi yapılmaz.</li>
+        <li><strong>Kümülatif Vergi Matrahı (KGVM):</strong> Yıl içinde önceki aylardan veya önceki işverenden devreden matrah varsa üst dilimlere geçiş daha erken yaşanır.</li>
+      </ul>
+
+      <div class="ornek-kutu">
+        <strong>Örnek Okuma Senaryosu:</strong> Yıl başında KGVM değeri <code>0</code> olan bir çalışanda ilk aylarda net tutar daha yüksek seyreder; KGVM üst dilim sınırını aştığında aynı brüt maaştan kesilen gelir vergisi artar ve ele geçen net tutar düşer.
+      </div>
+
       <h3>Sık Karşılaşılan Durumlar</h3>
       <ul>
         <li><strong>Yıl Sonu Dilimleri:</strong> Matrah üst dilimlere ulaştığında aynı brüt maaştan ele geçen net tutar düşer.</li>
         <li><strong>SGK Tavanı:</strong> Yapılandırma parametrelerinde tavan tanımlıysa kesinti üst sınırla kontrol edilir.</li>
+        <li><strong>İşe Başlangıç Tarihi:</strong> Yıl ortasında işe giren çalışanlarda dönem kontrolü için giriş tarihini doğru girin.</li>
       </ul>
     </section>
 
