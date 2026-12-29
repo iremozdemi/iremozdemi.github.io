@@ -43,7 +43,9 @@
     .not-kutu { margin-top: 28px; padding: 14px; background: #f8fafc; border-left: 4px solid #2563eb; font-size: 13px; line-height: 1.5; }
     .rehber-bolum { margin-top: 28px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 14px; line-height: 1.65; }
     .rehber-bolum h2 { font-size: 19px; margin: 0 0 10px; }
-    .rehber-bolum p { color: #334155; }
+    .rehber-bolum h3 { font-size: 15px; margin: 18px 0 8px; }
+    .rehber-bolum p, .rehber-bolum li { color: #334155; }
+    .ornek-kutu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
     .site-footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #475569; }
     .footer-linkler { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
   </style>
@@ -79,7 +81,7 @@
         </div>
         <div class="alan">
           <label for="iseBaslangic">İşe Başlangıç Tarihi</label>
-          <input id="iseBaslangic" type="date" value="2026-01-01" />
+          <input id="iseBaslangic" type="date" value="2026-12-31" />
         </div>
         <div class="alan">
           <label for="kgvmGiris">Mevcut Kümülatif Vergi Matrahı (KGVM - TL)</label>
@@ -122,7 +124,7 @@
     <div id="durumMesaji" class="durum"></div>
 
     <div class="not-kutu">
-      <strong>Bilgilendirme:</strong> Tekil aylık tablo bilgilendirme amaçlıdır; resmi bordro yerine geçmez.
+      <strong>Bilgilendirme:</strong> Tekil aylık tablo bilgilendirme amaçlıdır; 2027 parametreleri resmî tebliğler kesinleşene kadar taslak/projeksiyon yapılandırması üzerinden çalışabilir ve resmi bordro yerine geçmez.
     </div>
 
     <section class="rehber-bolum">
@@ -130,6 +132,17 @@
       <p>
         Tablodaki her satır seçilen yılın ilgili ayını gösterir. İşe giriş tarihi yıl içindeyse önceki aylar sıfır görünür; başlangıç ayından itibaren her ayın yeni KGVM değeri bir sonraki aya devredilir.
       </p>
+
+      <h3>Tablo Sütunları ve Takip İpuçları</h3>
+      <ul>
+        <li><strong>SGK + İşsizlik:</strong> Çalışan tipine göre ilgili sigorta kesintilerinin toplamını gösterir.</li>
+        <li><strong>Gelir ve Damga Vergisi:</strong> Kümülatif matrahın ulaştığı dilime göre aylık vergi yükünü yansıtır.</li>
+        <li><strong>Yeni KGVM:</strong> Ay sonu kümülatif vergi matrahıdır; yıl içi dilim geçişlerini buradan izleyebilirsiniz.</li>
+      </ul>
+
+      <div class="ornek-kutu">
+        <strong>Örnek Okuma Senaryosu:</strong> Yıl ortasında işe giriş tarihi seçildiğinde ilk aylarda kıst veya sıfır satır görebilirsiniz; devreden KGVM varsa başlangıç ayındaki vergi dilimi buna göre ayarlanır.
+      </div>
     </section>
 
     <footer class="site-footer">
