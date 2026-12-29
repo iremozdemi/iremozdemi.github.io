@@ -45,6 +45,7 @@
     .rehber-bolum h2 { font-size: 19px; margin: 0 0 10px; }
     .rehber-bolum h3 { font-size: 15px; margin: 18px 0 8px; }
     .rehber-bolum p, .rehber-bolum li { color: #334155; }
+    .ornek-kutu { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
     .site-footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #475569; }
     .footer-linkler { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
   </style>
@@ -80,7 +81,7 @@
         </div>
         <div class="alan">
           <label for="iseBaslangic">İşe Başlangıç Tarihi</label>
-          <input id="iseBaslangic" type="date" value="2026-01-01" />
+          <input id="iseBaslangic" type="date" value="2026-12-31" />
         </div>
         <div class="alan">
           <label for="kgvmGiris">Mevcut Kümülatif Vergi Matrahı (KGVM - TL)</label>
@@ -123,14 +124,19 @@
     <div id="durumMesaji" class="durum"></div>
 
     <div class="not-kutu">
-      <strong>Bilgilendirme:</strong> Netten brüte hesaplamalar tahmini/bilgilendirme amaçlıdır; resmi bordro ve mali müşavir kontrolü yerine geçmez.
+      <strong>Bilgilendirme:</strong> Netten brüte hesaplamalar tahmini/bilgilendirme amaçlıdır; 2027 parametreleri resmî tebliğler kesinleşene kadar taslak/projeksiyon yapılandırması üzerinden çalışabilir ve mali müşavir kontrolü yerine geçmez.
     </div>
 
     <section class="rehber-bolum">
       <h2>Netten Brüte Maaş Hesaplama Rehberi</h2>
       <p>
-        İş sözleşmelerinde net maaş taahhüt edildiğinde, yıl içindeki gelir vergisi dilimi geçişleri nedeniyle işverene maliyeti yansıyan brüt tutar her ay sabit kalmaz. Hesaplayıcı, seçilen ayda hedef neti sağlayacak brüt tutarı iteratif olarak bulur ve kümülatif vergi matrahını bir sonraki aya aktarır.
+        İş sözleşmelerinde net maaş taahhüt edildiğinde, yıl içindeki gelir vergisi dilimi geçişleri nedeniyle hedef neti sağlayan brüt tutar her ay sabit kalmaz. Hesaplayıcı, seçilen ayda ilgili kesinti ve vergi dilimini dikkate alarak brüt tutarı iteratif olarak bulur ve kümülatif vergi matrahını (KGVM) bir sonraki aya aktarır.
       </p>
+
+      <div class="ornek-kutu">
+        <strong>Örnek Okuma Senaryosu:</strong> Yıl boyunca sabit net ücret hedeflenen bir sözleşmede, KGVM üst dilime geçtiğinde aynı neti verebilmek için gereken brüt maaş ve işveren maliyeti yükselir.
+      </div>
+
       <h3>Dikkat Edilmesi Gerekenler</h3>
       <ul>
         <li><strong>Devreden KGVM:</strong> Yıl ortasında başka bir iş yerinden geçiş yapıldıysa önceki matrahın girilmesi ilk aylardaki brüt sapmasını azaltır.</li>
